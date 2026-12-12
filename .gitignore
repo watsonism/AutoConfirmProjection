@@ -1,0 +1,22 @@
+# Local Android SDK paths and IDE state
+local.properties
+.idea/
+*.iml
+.vscode/
+
+# Gradle caches and generated outputs
+.gradle/
+**/build/
+*.apk
+*.aab
+
+# Signing material and credentials
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+
+# Operating-system files
+.DS_Store
+Thumbs.db
