@@ -13,6 +13,14 @@ The owner confirmed that the implementation worked on their device. This reposit
 
 This is vendor-specific, not a general solution for all Android devices or firmware versions.
 
+* Device compatibility
+
+- *Reported working:* the owner's OnePlus device. No broader device or firmware test matrix is available.
+- *Untested candidates:* other OnePlus/OxygenOS devices, and potentially OPPO/ColorOS devices, but only if their System UI contains =com.oplus.systemui.media.BackStageMediaProjectionActivity= and uses the request extras and projection behavior expected by this module. Shared vendor code makes these candidates for testing, not confirmed supported devices.
+- *Not a generic Android module:* there is no hook for the standard AOSP consent activity. Stock Pixel, Samsung/One UI, and other ROMs without the targeted Oplus activity are not supported by this implementation.
+
+The fallback button click runs inside the same Oplus activity; it does not add support for other vendors. Even if the activity exists, firmware changes, request package names, reflection APIs, and dialog changes can prevent the module from working. Root and a compatible Xposed setup are still required. No additional phone models or Android versions have been verified.
+
 * Security warning
 
 *This intentionally removes a screen-sharing consent interaction for Phone Link.* Enable it only on a device you own and for a Phone Link relationship you trust. Screen sharing can expose private information. The package-name check is the implementation's scope restriction, not a general security guarantee.
