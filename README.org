@@ -66,3 +66,7 @@ No APK or Magisk ZIP is offered as a verified release here. The original device 
 * Third-party components
 
 The included Xposed API stub is from the [[https://github.com/rovo89/XposedBridge][Xposed project]]; the Gradle wrapper is from [[https://github.com/gradle/gradle][Gradle]]. These components retain their respective upstream terms. Inclusion does not imply authorship of those components. No license for the original module source is selected by this publication.
+
+* Support my work
+
+If AutoConfirmProjection is useful to you, you can [[https://github.com/sponsors/watsonism][support my work through GitHub Sponsors]]. Sponsorship is optional and appreciated.
