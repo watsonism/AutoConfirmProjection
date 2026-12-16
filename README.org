@@ -2,7 +2,7 @@
 
 An Android Xposed-compatible module that automatically confirms Microsoft Phone Link screen-sharing requests on the Oplus System UI implementation used by OxygenOS.
 
-The owner confirmed that the implementation worked on their device. This repository preserves the available project source; the published checkout has not been rebuilt or device-tested as part of publication.
+The owner has tested the implementation on their OnePlus phone and reported it working. The initial APK pre-release rebuilds that implementation with corrected build configuration and Xposed entry-point packaging. The newly rebuilt APK has passed build, lint, signature, alignment, manifest, and DEX packaging checks; that exact APK has not been re-tested on a phone. No phone test was performed or implied by the automated checks.
 
 * How it works
 
@@ -39,29 +39,42 @@ The Gradle configuration declares Android API 29 as the minimum and API 34 as th
 - =app/src/main/java/=: module implementation.
 - =app/src/main/AndroidManifest.xml=: Xposed module metadata.
 - =app/src/main/res/values/arrays.xml=: suggested System UI scope.
-- =xposed_init=: module entry-point declaration retained at its original project-root location.
+- =app/src/main/assets/xposed_init=: packaged Xposed module entry point.
+- =xposed_init=: original project-root declaration, retained for historical reference.
+- =tools/verify_apk.py=: signature and package inspection script, not a device test.
 - =app/libs/api-82.jar=: existing compile-only Xposed API dependency.
 - =gradle/wrapper/=: existing Gradle wrapper.
 
-Local SDK settings, IDE state, caches, signing keys, and generated APKs are intentionally not published.
+Local SDK settings, IDE state, caches, and signing keys are intentionally not published. Signed APKs are distributed as GitHub Release assets, not committed to source.
 
-* Build and packaging caveats
+* Download and installation
 
-This is an archival publication of the available working-project source, not a newly validated release. Before attempting a fresh build:
+Download the signed APK and =SHA256SUMS= from [[https://github.com/watsonism/AutoConfirmProjection/releases][GitHub Releases]]. The initial binary is =v0.1.0-rc.1=, a pre-release. GitHub's automatic source ZIP is not an installable module. This is an Xposed APK, not a Magisk ZIP.
 
-1. Install an Android SDK with platform 34 and a suitable JDK. The project requests Java 17 compilation.
-2. Set your local SDK location in an untracked =local.properties= file, or use your Android SDK environment configuration.
-3. Override or replace the machine-specific =org.gradle.java.home= value in =gradle.properties=.
-4. Review the toolchain pairing: the saved wrapper requests Gradle 9.6.0, while the Android Gradle Plugin is 8.2.0. That pairing was not validated during publication.
-5. Ensure the Xposed entry point is packaged at =app/src/main/assets/xposed_init=. The saved checkout instead keeps =xposed_init= at the project root, and the saved APK inspected during publication did not contain =assets/xposed_init=. The relationship between that APK and the owner-confirmed working installation has not been established.
+Install using Android's normal package installer, enable the module in your compatible Xposed manager, select System UI (=com.android.systemui=) as its scope, and reboot as required by your Xposed setup. Root and the vendor-specific activity described above are required.
 
-After resolving those local build and packaging requirements, the conventional build command is:
+The public APK uses a new release signing key. An older privately signed installation may not accept it as an in-place update. Do not bypass Android signature verification. The original phone installation was not changed when preparing this release.
+
+* Build and verify
+
+The release is built with JDK 17, Gradle 8.2 (wrapper checksum pinned), Android Gradle Plugin 8.2.0, Android SDK platform 34, and Build Tools 34.0.0. The machine-specific JDK path has been removed; set =JAVA_HOME= locally. Set =ANDROID_HOME= to your SDK or use an untracked =local.properties= file.
 
 #+begin_src sh
-./gradlew :app:assembleDebug
+./gradlew --no-daemon :app:assembleRelease :app:lintRelease :app:testReleaseUnitTest
 #+end_src
 
-No APK or Magisk ZIP is offered as a verified release here. The original device files were left unchanged during publication.
+This produces an unsigned release APK under =app/build/outputs/apk/release/=. Sign it with your own private key using Android Build Tools =zipalign= and =apksigner=. Never commit signing keys or passwords. After signing:
+
+#+begin_src sh
+python3 tools/verify_apk.py your-signed.apk --build-tools "$ANDROID_HOME/build-tools/34.0.0"
+sha256sum -c SHA256SUMS
+#+end_src
+
+The checksum command applies to downloaded release assets in the same directory as =SHA256SUMS=. A locally rebuilt APK will not necessarily have the same checksum or signing identity.
+
+The inspection script checks ZIP integrity, the packaged Xposed entry point and its defined DEX class, the absence of bundled Xposed API implementation classes, release manifest and SDK settings, System UI scope, and APK signature validity. APK alignment is checked separately with =zipalign -c -p 4=. Lint completed with no errors and one missing-application-icon warning. There are no unit-test sources; Gradle's unit-test task reports =NO-SOURCE=, not a passing behavioral test suite.
+
+The Java hook implementation is unchanged from the owner-tested source. Automated checks do not establish runtime behavior, validate the reflection calls against a specific firmware, or replace a phone test of the newly rebuilt APK. See each release's attached verification report for its exact artifact checksum and signing certificate digest.
 
 * Third-party components
 
